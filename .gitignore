@@ -14,3 +14,6 @@ npm-debug.log
 yarn-error.log
 /public/reporte_caja_*.pdf
 /.claude/
+NOTAS_ALMACEN.md
+README.md
+/.vscode
