@@ -3,6 +3,10 @@
     Barra
 @endsection
 
+@if (in_array(optional(Auth::user())->rol, ['BAR', 'COCINA', 'ADMINISTRADOR'], true))
+    {{-- Vista de tarjetas para quien prepara; los demás roles ven las tablas de siempre --}}
+    @include('pedidos.partials.kds', ['modo' => 'barra'])
+@else
 @section('contenido')
     <div class="row">
         <div class="col-md-12">
@@ -230,6 +234,9 @@
 
 
             var table2 = $('#tableBarra_1_2').DataTable({
+                createdRow: function(row, data) { // ANULADO: toda la fila en rojo
+                    if (data.anulado) $('td', row).css({ background: '#fde2e2', color: '#a1001c' });
+                },
                 processing: true,
                 serverSide: true,
                 responsive: true,
@@ -311,6 +318,10 @@
                 table.ajax.reload(null, false);
                 initApp.playSound(asset + 'smartadmin/dist/media/sound', 'bigbox');
             });
+            comandasStream.addEventListener('anulado', function() { // anulación: recarga al instante, sin sonido
+                table.ajax.reload(null, false);
+                table2.ajax.reload(null, false);
+            });
             comandasStream.onerror = function() {
                 console.warn('La conexión de comandas se perdió; el navegador intentará reconectarla.');
             };
@@ -334,6 +345,9 @@
                         url: 'barra/' + id_detalle + '/edit',
                         type: 'GET',
                     }).done(function(data) {
+                        if (data.aviso_stock) { // ALMACEN V2: deja pasar, pero avisa
+                            maquinge.notificaciones(data.aviso_stock, 'Stock', 'warning');
+                        }
                         setTimeout(function() {
                             $('#tableBarra_1').DataTable().ajax.url("get_barra_1?fch=" + $("#fchselect").val() + "&barra=" + $(
                                 "#barraselect").val()).load();
@@ -365,3 +379,4 @@
         }
     </script>
 @endpush
+@endif

@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Auth;
 use Yajra\DataTables\Facades\DataTables;
 use Illuminate\Support\Facades\DB;
 use PhpParser\Node\Stmt\Else_;
+use App\Services\AlmacenV2\PosStock;
 
 class TemporalPedidosController extends Controller
 {
@@ -28,6 +29,9 @@ class TemporalPedidosController extends Controller
             $ultimoCambio = (string) DB::table('pedido_detalle_temp')
                 ->where('orden', 'SI')
                 ->max('create_at');
+            $ultimaAnulacion = (string) DB::table('pedido_detalle_temp') // anulados: avisar al instante
+                ->where('estado', 2)
+                ->max('fch_elim');
             $inicio = time();
 
             echo ':' . str_repeat(' ', 2048) . "\n\n";
@@ -40,12 +44,21 @@ class TemporalPedidosController extends Controller
                 $nuevoCambio = (string) DB::table('pedido_detalle_temp')
                     ->where('orden', 'SI')
                     ->max('create_at');
+                $nuevaAnulacion = (string) DB::table('pedido_detalle_temp')
+                    ->where('estado', 2)
+                    ->max('fch_elim');
 
                 if ($nuevoId > $ultimoId || $nuevoCambio !== $ultimoCambio) {
                     echo "event: comanda\n";
                     echo 'data: ' . json_encode(['id_detalle' => $nuevoId]) . "\n\n";
                     $ultimoId = $nuevoId;
                     $ultimoCambio = $nuevoCambio;
+                    $ultimaAnulacion = $nuevaAnulacion;
+                } elseif ($nuevaAnulacion !== $ultimaAnulacion) {
+                    // evento aparte: las pantallas recargan, pero sin el sonido de comanda nueva
+                    echo "event: anulado\n";
+                    echo "data: {}\n\n";
+                    $ultimaAnulacion = $nuevaAnulacion;
                 } else {
                     echo ':' . str_repeat(' ', 2048) . "\n\n";
                 }
@@ -122,8 +135,9 @@ class TemporalPedidosController extends Controller
     public function get_ittems_table_temp(Request $request){
             
         $data = DB::table('vw_detalle_temp')
-            ->where('id_mesa','=', $request['id_mesa'])            
+            ->where('id_mesa','=', $request['id_mesa'])
             ->where('id','=',$request['id_pedido_temp'])
+            ->whereRaw("coalesce(est_detalle, '') <> 'ANULADO'") // anulados: no se ven ni se cobran
             ->orderBy('id_detalle')
             ->get();
       
@@ -283,29 +297,56 @@ class TemporalPedidosController extends Controller
     public function destroy($id, Request $request)
     {     
         if($request['tipo']=='ELIMINAR'){
+            // orden = NO: pedido temporal que nunca se envió; se borra sin historial
             $eliminar_detalle = DB::table('pedido_detalle_temp')->where('id', $id)->delete();
         }else{
-            $detalle_pedido=DB::table('vw_detalle_temp')->where('id_detalle','=',$id)->get();
-
-            $data[]=[
-                'id_mozo'   => $detalle_pedido[0]->id_user,
-                'id_mesa'   => $detalle_pedido[0]->id_mesa,
-                'cant'      => $detalle_pedido[0]->cant,
-                'des_pro'   => $detalle_pedido[0]->des_pro,
-                'pre_pro'   => $detalle_pedido[0]->pre_pro,
-                'pre_tot'   => $detalle_pedido[0]->pre_tot,
-                'fch_elim'  => date('Y-m-d H:i:s'),
-                'razon'     => strtoupper($request['des_elim']),
-                'id_user'   => Auth::user()->id,
-            ];
-         
-            $eliminar_detalle = DB::table('eliminados')->insert($data);
-            $eliminar_detalle = DB::table('pedido_detalle_temp')->where('id', $id)->delete();    
-            
-            if($detalle_pedido[0]->est_detalle=='LISTO'){
-                DB::table('almacen.salidas')->where('id_detalle', $id)->delete();
+            $detalle = DB::table('vw_detalle_temp')->where('id_detalle','=',$id)->first();
+            if(!$detalle){
+                return response()->json(['msg'=>'El producto ya no existe.'], 500);
             }
-            
+            if($detalle->est_detalle=='ANULADO'){
+                return response()->json(['msg'=>'Este producto ya estaba anulado.'], 200);
+            }
+
+            $razon = strtoupper($request['des_elim']);
+            $estabaListo = $detalle->est_detalle=='LISTO';
+
+            DB::transaction(function () use ($id, $detalle, $razon, $estabaListo) {
+                // copia en eliminados (la pantalla de Eliminados y el dashboard la leen)
+                DB::table('eliminados')->insert([
+                    'id_mozo'   => $detalle->id_user,
+                    'id_mesa'   => $detalle->id_mesa,
+                    'cant'      => $detalle->cant,
+                    'des_pro'   => $detalle->des_pro,
+                    'pre_pro'   => $detalle->pre_pro,
+                    'pre_tot'   => $detalle->pre_tot,
+                    'fch_elim'  => date('Y-m-d H:i:s'),
+                    'razon'     => $razon,
+                    'id_user'   => Auth::user()->id,
+                ]);
+
+                if($detalle->orden=='SI'){
+                    // ya enviado a barra/cocina: se ANULA y queda el historial (estado 2 = ANULADO)
+                    DB::table('pedido_detalle_temp')->where('id', $id)->update([
+                        'estado'       => 2,
+                        'fch_elim'     => date('Y-m-d H:i:s'),
+                        'des_elim'     => $razon,
+                        'id_user_elim' => Auth::id(),
+                    ]);
+                }else{
+                    DB::table('pedido_detalle_temp')->where('id', $id)->delete();
+                }
+
+                if($estabaListo){
+                    DB::table('almacen.salidas')->where('id_detalle', $id)->delete();
+                }
+            });
+
+            if($estabaListo){
+                // ALMACEN V2: devuelve al stock lo descontado (anula, no borra). Nunca interrumpe al POS.
+                PosStock::anular($id, 'ANULADO EN POS: '.$razon);
+            }
+            $eliminar_detalle = true;
         }
         
         

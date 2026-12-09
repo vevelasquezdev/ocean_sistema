@@ -1,7 +1,10 @@
 @extends('layouts.app')
 @section('titulo') Eliminados @endsection
 
-
+@if (in_array(optional(Auth::user())->rol, ['ADMINISTRADOR', 'ENCARGADO'], true))
+    {{-- Resumen + detalle para gerencia; los demás roles ven la tabla de siempre --}}
+    @include('pedidos.partials.eliminados_gerencia')
+@else
 @section('contenido')
 
 <div class="row">
@@ -125,3 +128,4 @@ function actualizar(){
 
 </script>
 @endpush
+@endif

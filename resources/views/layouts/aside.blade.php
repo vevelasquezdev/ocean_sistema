@@ -50,17 +50,18 @@
             </a>
         </div>
         <ul id="js-nav-menu" class="nav-menu">
-            @if((Auth::user())->rol=='ADMINISTRADOR')
+            @php $rolMenu = optional(Auth::user())->rol; @endphp
+            @if($rolMenu=='ADMINISTRADOR' || $rolMenu=='ENCARGADO')
                 @include('layouts.menu.administrador')
-            @elseif((Auth::user())->rol=='MOZO')
+            @elseif($rolMenu=='MOZO')
                 @include('layouts.menu.mozo')
-            @elseif((Auth::user())->rol=='CAJA')
+            @elseif($rolMenu=='CAJA')
                 @include('layouts.menu.caja')
-            @elseif((Auth::user())->rol=='BAR')
+            @elseif($rolMenu=='BAR')
                 @include('layouts.menu.bar')
-            @elseif((Auth::user())->rol=='COCINA')
-                @include('layouts.menu.bar')
-            @elseif((Auth::user())->rol=='ALMACEN')
+            @elseif($rolMenu=='COCINA')
+                @include('layouts.menu.cocina')
+            @elseif($rolMenu=='ALMACEN')
                 @include('layouts.menu.almacen')
             @endif
         </ul>

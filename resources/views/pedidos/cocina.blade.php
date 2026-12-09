@@ -3,6 +3,10 @@
     Cocina
 @endsection
 
+@if (in_array(optional(Auth::user())->rol, ['BAR', 'COCINA', 'ADMINISTRADOR'], true))
+    {{-- Vista de tarjetas para quien prepara; los demás roles ven las tablas de siempre --}}
+    @include('pedidos.partials.kds', ['modo' => 'cocina'])
+@else
 @section('contenido')
     <div class="row">
         <div class="col-md-12 col-xl-12">
@@ -277,6 +281,9 @@
             });
 
             var table12 = $('#tableCocina1_2').DataTable({
+                createdRow: function(row, data) { // ANULADO: toda la fila en rojo
+                    if (data.anulado) $('td', row).css({ background: '#fde2e2', color: '#a1001c' });
+                },
                 processing: true,
                 serverSide: true,
                 responsive: true,
@@ -444,6 +451,9 @@
             });
 
             var table22 = $('#tableCocina2_2').DataTable({
+                createdRow: function(row, data) { // ANULADO: toda la fila en rojo
+                    if (data.anulado) $('td', row).css({ background: '#fde2e2', color: '#a1001c' });
+                },
                 processing: true,
                 serverSide: true,
                 responsive: true,
@@ -527,6 +537,12 @@
                 table21.ajax.reload(null, false);
                 initApp.playSound(asset + 'smartadmin/dist/media/sound', 'bigbox');
             });
+            comandasStream.addEventListener('anulado', function() { // anulación: recarga al instante, sin sonido
+                table11.ajax.reload(null, false);
+                table12.ajax.reload(null, false);
+                table21.ajax.reload(null, false);
+                table22.ajax.reload(null, false);
+            });
             comandasStream.onerror = function() {
                 console.warn('La conexión de comandas se perdió; el navegador intentará reconectarla.');
             };
@@ -564,6 +580,9 @@
                         url: 'cocina/' + id_detalle + '/edit',
                         type: 'GET',
                     }).done(function(data) {
+                        if (data.aviso_stock) { // ALMACEN V2: deja pasar, pero avisa
+                            maquinge.notificaciones(data.aviso_stock, 'Stock', 'warning');
+                        }
                         setTimeout(function() {
                             $('#tableCocina1_1').DataTable().ajax.url("get_cocina_1?fch=" + $("#fchselect").val()).load();
                             $('#tableCocina1_2').DataTable().ajax.url("get_cocina_1_2?fch=" + $("#fchselect").val()).load();
@@ -598,6 +617,9 @@
                         url: 'cocina/' + id_detalle + '/edit',
                         type: 'GET',
                     }).done(function(data) {
+                        if (data.aviso_stock) { // ALMACEN V2: deja pasar, pero avisa
+                            maquinge.notificaciones(data.aviso_stock, 'Stock', 'warning');
+                        }
                         setTimeout(function() {
                             $('#tableCocina2_1').DataTable().ajax.url("get_cocina_2?fch=" + $("#fchselect").val()).load();
                             $('#tableCocina2_2').DataTable().ajax.url("get_cocina_2_2?fch=" + $("#fchselect").val()).load();
@@ -616,3 +638,4 @@
         }
     </script>
 @endpush
+@endif

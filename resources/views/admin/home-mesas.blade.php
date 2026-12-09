@@ -3,6 +3,384 @@
     Mesas
 @endsection
 
+@section('style_view')
+    <style>
+        /* ===== Modal de pedido (DlgOrdenPedido): solo diseño ===== */
+        #DlgOrdenPedido .modal-content {
+            border: 0;
+        }
+
+        #DlgOrdenPedido .op-header {
+            background: #886ab5;
+            color: #fff;
+            border: 0;
+            padding: 14px 18px;
+            align-items: center;
+        }
+
+        #DlgOrdenPedido .op-header .close {
+            color: #fff;
+            opacity: .85;
+            text-shadow: none;
+            font-size: 1.6rem;
+        }
+
+        #DlgOrdenPedido .op-header .close:hover {
+            opacity: 1;
+        }
+
+        #DlgOrdenPedido .op-mesa {
+            background: #fff;
+            color: #584475;
+            border-radius: 12px;
+            padding: 4px 14px 6px;
+            text-align: center;
+            min-width: 86px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, .25);
+        }
+
+        #DlgOrdenPedido .op-mesa small {
+            display: block;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            color: #8a7aa8;
+        }
+
+        #DlgOrdenPedido .op-mesa input {
+            border: 0;
+            background: transparent;
+            padding: 0;
+            width: 70px;
+            text-align: center;
+            font-size: 32px;
+            font-weight: 800;
+            line-height: 1;
+            color: #d1273c;
+            height: auto;
+        }
+
+        #DlgOrdenPedido .op-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-left: 14px;
+        }
+
+        #DlgOrdenPedido .op-chip {
+            background: rgba(255, 255, 255, .14);
+            border-radius: 10px;
+            padding: 4px 10px;
+            min-width: 120px;
+        }
+
+        #DlgOrdenPedido .op-chip small {
+            display: block;
+            font-size: 10px;
+            letter-spacing: .8px;
+            opacity: .8;
+            text-transform: uppercase;
+        }
+
+        #DlgOrdenPedido .op-chip small i {
+            margin-right: 4px;
+        }
+
+        #DlgOrdenPedido .op-chip input {
+            border: 0;
+            background: transparent;
+            color: #fff;
+            padding: 0;
+            height: auto;
+            width: 100%;
+            font-weight: 700;
+            font-size: 14px;
+            box-shadow: none;
+        }
+
+        #DlgOrdenPedido .op-chip input::placeholder {
+            color: #ffe08a;
+            opacity: 1;
+        }
+
+        #DlgOrdenPedido .op-chip.op-chip-comanda input {
+            font-size: 18px;
+            color: #ffe08a;
+        }
+
+        #DlgOrdenPedido .modal-body {
+            background: #f5f4f9;
+            padding: 14px;
+        }
+
+        #DlgOrdenPedido .op-card {
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, .08);
+            padding: 14px;
+            margin-bottom: 12px;
+        }
+
+        #DlgOrdenPedido .op-card-title {
+            font-size: 13px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .6px;
+            color: #584475;
+            margin-bottom: 10px;
+        }
+
+        #DlgOrdenPedido .op-card-title i {
+            margin-right: 6px;
+        }
+
+        #DlgOrdenPedido .op-label {
+            font-size: 11px;
+            font-weight: 700;
+            color: #777;
+            text-transform: uppercase;
+            margin-bottom: 4px;
+        }
+
+        /* Buscador de producto */
+        #DlgOrdenPedido .op-search {
+            position: relative;
+        }
+
+        #DlgOrdenPedido .op-search>i {
+            position: absolute;
+            left: 12px;
+            top: 12px;
+            color: #9a8fb3;
+            font-size: 16px;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        #DlgOrdenPedido .op-search input.typeahead {
+            padding-left: 38px;
+            height: 42px;
+            font-size: 15px;
+            font-weight: 600;
+            border-radius: 8px;
+        }
+
+        #DlgOrdenPedido .op-search .typeahead.dropdown-menu {
+            width: 100%;
+            max-height: 320px;
+            overflow-y: auto;
+        }
+
+        #DlgOrdenPedido .op-search .typeahead.dropdown-menu .dropdown-item {
+            padding: 8px 12px;
+            white-space: normal;
+        }
+
+        /* Cantidad +/- */
+        #DlgOrdenPedido .op-qty .btn {
+            width: 42px;
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        #DlgOrdenPedido .op-qty input {
+            height: 42px;
+            text-align: center;
+            font-size: 18px;
+            font-weight: 800;
+        }
+
+        #DlgOrdenPedido .op-qty input::-webkit-outer-spin-button,
+        #DlgOrdenPedido .op-qty input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        #DlgOrdenPedido .op-qty input[type=number] {
+            -moz-appearance: textfield;
+        }
+
+        #DlgOrdenPedido .op-precio {
+            height: 42px;
+            font-size: 16px;
+            font-weight: 700;
+            text-align: right;
+            background: #f1eff6 !important;
+        }
+
+        #DlgOrdenPedido .op-btn-add {
+            height: 46px;
+            font-size: 16px;
+            font-weight: 700;
+            border-radius: 8px;
+        }
+
+        /* Acciones rápidas */
+        #DlgOrdenPedido .op-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        #DlgOrdenPedido .op-actions .btn {
+            flex: 1 1 130px;
+            border-radius: 10px;
+            padding: 9px 8px;
+            font-weight: 700;
+            font-size: 13px;
+            text-align: center;
+        }
+
+        #DlgOrdenPedido .op-actions .btn i {
+            display: block;
+            font-size: 20px;
+            margin-bottom: 3px;
+        }
+
+        /* Cliente */
+        #DlgOrdenPedido .op-cliente.card {
+            border-radius: 12px;
+            overflow: hidden;
+            border: 0;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, .08);
+        }
+
+        #DlgOrdenPedido .op-cliente .card-header {
+            background: #fff;
+        }
+
+        #DlgOrdenPedido .op-cliente .card-title {
+            color: #584475;
+            font-weight: 700;
+        }
+
+        /* Tabla de productos */
+        #DlgOrdenPedido .op-leyenda {
+            font-size: 11px;
+            color: #777;
+        }
+
+        #DlgOrdenPedido .op-leyenda .badge {
+            font-size: 10px;
+        }
+
+        #DlgOrdenPedido #tableDynamic_ittems {
+            margin-top: 0 !important;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        #DlgOrdenPedido #tableDynamic_ittems thead th {
+            background: #ece7f4;
+            color: #4a3a66;
+            border-color: #ddd5ea;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: .4px;
+            vertical-align: middle;
+        }
+
+        #DlgOrdenPedido #tableDynamic_ittems tbody td {
+            vertical-align: middle;
+            font-size: 14px;
+        }
+
+        #DlgOrdenPedido #tableDynamic_ittems tbody td:nth-child(1) {
+            font-weight: 800;
+            font-size: 16px;
+        }
+
+        #DlgOrdenPedido #tableDynamic_ittems tbody td:nth-child(2) {
+            font-weight: 600;
+        }
+
+        #DlgOrdenPedido #tableDynamic_ittems tbody td:nth-child(4) {
+            font-weight: 700;
+        }
+
+        /* Pie con total */
+        #DlgOrdenPedido .op-footer {
+            background: #fff;
+            border-top: 1px solid #e5e1ee;
+            padding: 10px 16px;
+        }
+
+        #DlgOrdenPedido .op-total-box {
+            line-height: 1.15;
+        }
+
+        #DlgOrdenPedido .op-total-box .op-total-lbl {
+            font-size: 11px;
+            font-weight: 700;
+            color: #888;
+            letter-spacing: .8px;
+        }
+
+        #DlgOrdenPedido .op-total-box .op-total {
+            font-size: 28px;
+            font-weight: 800;
+            color: #2e7d32;
+        }
+
+        #DlgOrdenPedido .op-total-box .op-sub {
+            font-size: 12px;
+            color: #888;
+        }
+
+        #DlgOrdenPedido .op-total-box .op-sub span {
+            font-weight: 700;
+            color: #555;
+        }
+
+        #DlgOrdenPedido .op-footer .btn {
+            font-weight: 700;
+            border-radius: 10px;
+            padding: 10px 18px;
+        }
+
+        #DlgOrdenPedido .op-footer .btn-lg {
+            font-size: 15px;
+        }
+
+        @media (max-width: 767px) {
+            #DlgOrdenPedido .modal-dialog {
+                margin: 0;
+            }
+
+            #DlgOrdenPedido .op-chips {
+                margin-left: 0;
+                margin-top: 8px;
+                width: 100%;
+            }
+
+            #DlgOrdenPedido .op-chip {
+                flex: 1 1 45%;
+                min-width: 0;
+            }
+
+            #DlgOrdenPedido .op-footer {
+                flex-wrap: wrap;
+            }
+
+            #DlgOrdenPedido .op-footer .op-total-box {
+                width: 100%;
+                margin-bottom: 8px;
+            }
+
+            #DlgOrdenPedido .op-footer .op-botones {
+                width: 100%;
+                display: flex;
+                gap: 6px;
+            }
+
+            #DlgOrdenPedido .op-footer .op-botones .btn {
+                flex: 1;
+                padding: 10px 6px;
+            }
+        }
+    </style>
+@endsection
+
 
 @section('contenido')
     <div class="row">
@@ -88,194 +466,205 @@
         data-backdrop="static" data-keyboard="false">
         <div class="modal-dialog modal-dialog-right modal-lg" style="max-width: 950px">
             <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title h4">ESTAS OCUPANDO ESTA MESA</h5>
-                    <button onclick="close_modal();" type="button" class="close" aria-label="Close">
+                {{-- Encabezado: mesa, comanda, mozo y hora (mismos inputs/ids de siempre) --}}
+                <div class="modal-header op-header flex-wrap">
+                    <div class="d-flex align-items-center flex-wrap flex-grow-1">
+                        <div class="op-mesa">
+                            <small>MESA</small>
+                            <input id="DlgOrdenPedido_txt_idMesa" type="text" class="form-control text-uppercase" readonly>
+                            <div id="error_DlgOrdenPedido_txt_idMesa" class="error_msg text-danger d-none"></div>
+                        </div>
+                        <div class="op-chips">
+                            <div class="op-chip op-chip-comanda">
+                                <small><i class="fal fa-hashtag"></i>Comanda</small>
+                                <input id="DlgOrdenPedido_txt_id_pedido" type="text" class="form-control text-uppercase" placeholder="NUEVA" readonly>
+                                <input type="hidden" id="DlgOrdenPedido_txt_idPedidoTemp">
+                            </div>
+                            <div class="op-chip">
+                                <small><i class="fal fa-user"></i>Mozo</small>
+                                <input id="DlgOrdenPedido_txt_id_moso" type="text" class="form-control text-uppercase" value="{!! Auth::user()->name !!}"
+                                    readonly>
+                                <div id="error_DlgOrdenPedido_txt_id_moso" class="error_msg text-danger d-none"></div>
+                                <input type="hidden" id="DlgOrdenPedido_txt_id_user_mesa">
+                            </div>
+                            <div class="op-chip">
+                                <small><i class="fal fa-clock"></i>Fecha y hora</small>
+                                <input id="DlgOrdenPedido_txt_fecha" type="text" class="form-control text-uppercase" readonly>
+                                <div id="error_DlgOrdenPedido_txt_fecha" class="error_msg text-danger d-none"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <button onclick="close_modal();" type="button" class="close ml-2" aria-label="Close">
                         <span aria-hidden="true"><i class="fal fa-times"></i></span>
                     </button>
                 </div>
                 <div class="modal-body">
                     <form id="dlg_form">
-                        <div class="form-row pl-3 pr-3">
-                            <div class="col-md-11 col-lg-11 col-xl-11">
-                                <div class="form-row">
-                                    <div class="col-md-2 mb-3">
-                                        <label class="form-label" for="DlgOrdenPedido_txt_idMesa">MESA:<span class="text-danger">*</span></label>
-                                        <input id="DlgOrdenPedido_txt_idMesa" type="text" class="form-control text-uppercase"
-                                            style="font-weight: bold;font-size: 26px; height: 37px;border: 0px; background: ghostwhite;color: red;" readonly>
-                                        <div id="error_DlgOrdenPedido_txt_idMesa" class="error_msg text-danger d-none">
-                                        </div>
-                                    </div>
-                                    <div class="col-md-3 mb-3">
-                                        <label class="form-label" for="DlgOrdenPedido_txt_idMesa">CODIGO COMANDA:<span class="text-danger">*</span></label>
-                                        <input id="DlgOrdenPedido_txt_id_pedido" type="text" class="form-control text-uppercase"
-                                            style="font-weight: bold;font-size: 26px; height: 37px;border: 0px; background: ghostwhite;color: red;" readonly>
-                                        <input type="hidden" id="DlgOrdenPedido_txt_idPedidoTemp">
-                                    </div>
-                                    <div class="col-md-4 mb-3">
-                                        <label class="form-label" for="DlgOrdenPedido_txt_id_moso">MOZO:<span class="text-danger">*</span></label>
-                                        <input id="DlgOrdenPedido_txt_id_moso" type="text" class="form-control text-uppercase"
-                                            value="{!! Auth::user()->name !!}" readonly>
-                                        <div id="error_DlgOrdenPedido_txt_id_moso" class="error_msg text-danger d-none">
-                                        </div>
-                                        <input type="hidden" id="DlgOrdenPedido_txt_id_user_mesa">
-                                    </div>
-                                    <div class="col-md-3 mb-3">
-                                        <label class="form-label" for="DlgOrdenPedido_txt_fecha">FECHA Y HORA: <span class="text-danger">*</span></label>
-                                        <input id="DlgOrdenPedido_txt_fecha" type="text" class="form-control text-uppercase" readonly>
-                                        {{-- <span class="help-block">Formato: año-mes-dia hh:mm:ss</span>                                                    --}}
-                                        <div id="error_DlgOrdenPedido_txt_fecha" class="error_msg text-danger d-none">
-                                        </div>
-                                    </div>
-
-                                    <div class="col-md-12">
-                                        <div class="accordion accordion-outline" id="js_demo_accordion-3">
-                                            <div class="card">
-                                                <div class="card-header">
-                                                    <a href="javascript:void(0);" class="card-title collapsed pt-2 pb-2" data-toggle="collapse"
-                                                        data-target="#js_demo_accordion-3b" aria-expanded="false">
-                                                        <i class="fal fa-user"></i>&nbsp;&nbsp;Cliente
-                                                        <span class="ml-auto">
-                                                            <span class="collapsed-reveal">
-                                                                <i class="fal fa-minus fs-xl"></i>
-                                                            </span>
-                                                            <span class="collapsed-hidden">
-                                                                <i class="fal fa-plus fs-xl"></i>
-                                                            </span>
-                                                        </span>
-                                                    </a>
-                                                </div>
-                                                <div id="js_demo_accordion-3b" class="collapse" data-parent="#js_demo_accordion-3">
-                                                    <div class="card-body">
-                                                        <form id="form_cliente">
-                                                            <div class="form-row">
-                                                                <div class="col-md-4 mb-3">
-                                                                    <input id="DlgOrdenPedido_txt_id_cli" type="hidden">
-                                                                    <label class="form-label" for="DlgOrdenPedido_txt_ruc">RUC:<span
-                                                                            class="text-danger">*</span></label>
-                                                                    <input id="DlgOrdenPedido_txt_ruc" type="text" class="form-control text-uppercase">
-                                                                    <div id="error_DlgOrdenPedido_txt_ruc" class="error_msg_cli text-danger d-none"> </div>
-                                                                </div>
-                                                                <div class="col-md-8 mb-3">
-                                                                    <label class="form-label" for="DlgOrdenPedido_txt_raz_soc">Razón social:<span
-                                                                            class="text-danger">*</span></label>
-                                                                    <input id="DlgOrdenPedido_txt_raz_soc" type="text" class="form-control text-uppercase"
-                                                                        value="">
-                                                                    <div id="error_DlgOrdenPedido_txt_raz_soc" class="error_msg_cli text-danger d-none"> </div>
-                                                                </div>
-                                                                <div class="col-md-9 mb-3">
-                                                                    <label class="form-label" for="DlgOrdenPedido_txt_dir">Dirección:<span
-                                                                            class="text-danger">*</span></label>
-                                                                    <input id="DlgOrdenPedido_txt_dir" type="text" class="form-control text-uppercase"
-                                                                        value="">
-                                                                    <div id="error_DlgOrdenPedido_txt_dir" class="error_msg_cli text-danger d-none"> </div>
-                                                                </div>
-                                                                <div class="col-md-3">
-                                                                    <button onclick="insert_cliente();" type="button"
-                                                                        class="btn btn-primary waves-effect waves-themed mt-4">
-                                                                        Guardar Cliente
-                                                                    </button>
-                                                                </div>
-                                                            </div>
-                                                        </form>
-                                                    </div>
-                                                    <div id="error_dlgIngreso_txt_matricula_id" class="error_msg text-danger d-none"> </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-2 mb-3">
-                                        <label class="form-label" for="DlgOrdenPedido_txt_cant">Cant.:<span class="text-danger">*</span></label>
-                                        <input id="DlgOrdenPedido_txt_cant" type="number" min="1" step="1"
-                                            class="form-control text-uppercase pl-2 pr-2" value="1" required>
-                                        <div id="error_DlgOrdenPedido_txt_cant" class="error_msg text-danger d-none">
-                                        </div>
-                                    </div>
-                                    <div class="col-md-6 mb-3">
-                                        <label class="form-label" for="DlgOrdenPedido_txt_des_pro">Descripcion
-                                            productos:<span class="text-danger">*</span></label>
-                                        <input type="text" id="DlgOrdenPedido_txt_des_pro" placeholder="Buscar en carta..."
+                        {{-- 1. Agregar producto --}}
+                        <div class="op-card">
+                            <div class="op-card-title"><i class="fal fa-cart-plus"></i>Agregar producto</div>
+                            <div class="form-row">
+                                <div class="col-12 col-md-6 mb-2">
+                                    <div class="op-label">Producto</div>
+                                    <div class="op-search">
+                                        <i class="fal fa-search"></i>
+                                        <input type="text" id="DlgOrdenPedido_txt_des_pro" placeholder="Buscar en la carta..."
                                             class="typeahead form-control text-uppercase" autocomplete="off" />
-                                        <input id="hidden_DlgOrdenPedido_id_carta" type="hidden" class="form-control text-uppercase" value="">
-                                        <div id="error_DlgOrdenPedido_txt_des_pro" class="error_msg text-danger d-none">
+                                    </div>
+                                    <input id="hidden_DlgOrdenPedido_id_carta" type="hidden" class="form-control text-uppercase" value="">
+                                    <div id="error_DlgOrdenPedido_txt_des_pro" class="error_msg text-danger d-none"></div>
+                                </div>
+                                <div class="col-6 col-md-3 mb-2">
+                                    <div class="op-label">Cantidad</div>
+                                    <div class="input-group op-qty">
+                                        <div class="input-group-prepend">
+                                            <button type="button" class="btn btn-outline-secondary" onclick="opCantidad(-1);" title="Menos">&minus;</button>
+                                        </div>
+                                        <input id="DlgOrdenPedido_txt_cant" type="number" min="1" step="1"
+                                            class="form-control text-uppercase pl-1 pr-1" value="1" required>
+                                        <div class="input-group-append">
+                                            <button type="button" class="btn btn-outline-secondary" onclick="opCantidad(1);" title="Más">+</button>
                                         </div>
                                     </div>
-                                    <div class="col-md-2 mb-3">
-                                        <label class="form-label" for="DlgOrdenPedido_txt_pre_pro">Precio Unid.<span class="text-danger">*</span></label>
-                                        <input id="DlgOrdenPedido_txt_pre_pro" type="text" class="form-control text-uppercase pl-2 pr-2" placeholder="00.00"
-                                            readonly>
-                                        <div id="error_DlgOrdenPedido_txt_pre_pro" class="error_msg text-danger d-none">
-                                        </div>
-                                    </div>
-                                    <div class="col-md-2">
-                                        <button type="button" onclick="add_item();" class="btn btn-info waves-effect waves-themed mt-4 mb-2 pl-3">
-                                            <span class="fal fa-plus-square mr-2"></span>Más</button>
-                                    </div>
+                                    <div id="error_DlgOrdenPedido_txt_cant" class="error_msg text-danger d-none"></div>
+                                </div>
+                                <div class="col-6 col-md-3 mb-2">
+                                    <div class="op-label">Precio unid. S/</div>
+                                    <input id="DlgOrdenPedido_txt_pre_pro" type="text" class="form-control text-uppercase op-precio" placeholder="0.00"
+                                        readonly>
+                                    <div id="error_DlgOrdenPedido_txt_pre_pro" class="error_msg text-danger d-none"></div>
+                                </div>
+                                <div class="col-12 mt-1">
+                                    <button type="button" onclick="add_item();" class="btn btn-success btn-block op-btn-add waves-effect waves-themed">
+                                        <i class="fal fa-plus mr-2"></i>Agregar al pedido</button>
                                 </div>
                             </div>
-                            <div class="col-md-1 col-lg-1 col-xl-1">
-                                <a href="javascript:void(0);" onclick="realizarPago();" class="btn btn-success btn-icon waves-effect waves-themed mb-2"
-                                    data-template="<div class=&quot;tooltip&quot; role=&quot;tooltip&quot;><div class=&quot;tooltip-inner bg-dark&quot;></div></div>"
-                                    data-toggle="tooltip" title="" data-original-title="Pagar en Caja">
-                                    &#36;
+                        </div>
+
+                        {{-- 2. Acciones rápidas --}}
+                        <div class="op-card py-2">
+                            <div class="op-actions">
+                                <a href="javascript:void(0);" onclick="realizarPago();" class="btn btn-outline-success waves-effect waves-themed">
+                                    <i class="fal fa-dollar-sign"></i>Cobrar
                                 </a>
                                 <a href="javascript:void(0);" id="btn_print_ticket" onclick="print_ticket();"
-                                    class="btn btn-primary btn-icon waves-effect waves-themed mb-2"
-                                    data-template="<div class=&quot;tooltip&quot; role=&quot;tooltip&quot;><div class=&quot;tooltip-inner bg-dark&quot;></div></div>"
-                                    data-toggle="tooltip" title="" data-original-title="Imprimir ticket">
-                                    <i class="fal fa-print"></i>
+                                    class="btn btn-outline-primary waves-effect waves-themed">
+                                    <i class="fal fa-print"></i>Imprimir ticket
                                 </a>
-                                <a href="javascript:void(0);" onclick="descuento();" class="btn btn-info btn-icon waves-effect waves-themed mb-2"
-                                    data-template="<div class=&quot;tooltip&quot; role=&quot;tooltip&quot;><div class=&quot;tooltip-inner bg-dark&quot;></div></div>"
-                                    data-toggle="tooltip" title="" data-original-title="Descuento">
-                                    <i class="fa fa-angle-double-down"></i>
+                                <a href="javascript:void(0);" onclick="descuento();" class="btn btn-outline-info waves-effect waves-themed">
+                                    <i class="fal fa-percent"></i>Descuento
                                 </a>
-                                <a href="javascript:void(0);" onclick="miselaneo();" class="btn btn-warning btn-icon waves-effect waves-themed mb-2"
-                                    data-template="<div class=&quot;tooltip&quot; role=&quot;tooltip&quot;><div class=&quot;tooltip-inner bg-dark&quot;></div></div>"
-                                    data-toggle="tooltip" title="" data-original-title="Miselaneo">
-                                    <i class="fa fa-cart-plus"></i>
+                                <a href="javascript:void(0);" onclick="miselaneo();" class="btn btn-outline-warning waves-effect waves-themed">
+                                    <i class="fal fa-tag"></i>Misceláneo
                                 </a>
                             </div>
-                            <div class="col-md-12 col-lg-12 col-xl-12 mb-3">
-                                <div class="table-responsive">
-                                    <table id="tableDynamic_ittems" class="table table-bordered table-hover table-striped w-100">
-                                        <thead class="bg-primary-600">
-                                            <tr>
-                                                <th>id</th>
-                                                <th>Cant</th>
-                                                <th style="min-width: 150px">Descripcion</th>
-                                                <th style="max-width: 35px">Pr.Unid</th>
-                                                <th style="max-width: 35px">Pr.Total</th>
-                                                <th style="max-width: 25px">Orden</th>
-                                                <th>Estado</th>
-                                                <th style="min-width: 150px">Comentario</th>
-                                                <th>...</th>
-                                            </tr>
-                                        </thead>
-                                    </table>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="col-md-12 mb-3">
+                                <div class="accordion accordion-outline" id="js_demo_accordion-3">
+                                    <div class="card op-cliente">
+                                        <div class="card-header">
+                                            <a href="javascript:void(0);" class="card-title collapsed pt-2 pb-2" data-toggle="collapse"
+                                                data-target="#js_demo_accordion-3b" aria-expanded="false">
+                                                <i class="fal fa-id-card"></i>&nbsp;&nbsp;Datos del cliente / factura
+                                                <small class="text-muted ml-2">(opcional)</small>
+                                                <span class="ml-auto">
+                                                    <span class="collapsed-reveal">
+                                                        <i class="fal fa-minus fs-xl"></i>
+                                                    </span>
+                                                    <span class="collapsed-hidden">
+                                                        <i class="fal fa-plus fs-xl"></i>
+                                                    </span>
+                                                </span>
+                                            </a>
+                                        </div>
+                                        <div id="js_demo_accordion-3b" class="collapse" data-parent="#js_demo_accordion-3">
+                                            <div class="card-body">
+                                                <form id="form_cliente">
+                                                    <div class="form-row">
+                                                        <div class="col-md-4 mb-3">
+                                                            <input id="DlgOrdenPedido_txt_id_cli" type="hidden">
+                                                            <label class="form-label" for="DlgOrdenPedido_txt_ruc">RUC:<span class="text-danger">*</span></label>
+                                                            <input id="DlgOrdenPedido_txt_ruc" type="text" class="form-control text-uppercase">
+                                                            <div id="error_DlgOrdenPedido_txt_ruc" class="error_msg_cli text-danger d-none"> </div>
+                                                        </div>
+                                                        <div class="col-md-8 mb-3">
+                                                            <label class="form-label" for="DlgOrdenPedido_txt_raz_soc">Razón social:<span
+                                                                    class="text-danger">*</span></label>
+                                                            <input id="DlgOrdenPedido_txt_raz_soc" type="text" class="form-control text-uppercase"
+                                                                value="">
+                                                            <div id="error_DlgOrdenPedido_txt_raz_soc" class="error_msg_cli text-danger d-none"> </div>
+                                                        </div>
+                                                        <div class="col-md-9 mb-3">
+                                                            <label class="form-label" for="DlgOrdenPedido_txt_dir">Dirección:<span
+                                                                    class="text-danger">*</span></label>
+                                                            <input id="DlgOrdenPedido_txt_dir" type="text" class="form-control text-uppercase"
+                                                                value="">
+                                                            <div id="error_DlgOrdenPedido_txt_dir" class="error_msg_cli text-danger d-none"> </div>
+                                                        </div>
+                                                        <div class="col-md-3">
+                                                            <button onclick="insert_cliente();" type="button"
+                                                                class="btn btn-primary waves-effect waves-themed mt-4">
+                                                                Guardar Cliente
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                </form>
+                                            </div>
+                                            <div id="error_dlgIngreso_txt_matricula_id" class="error_msg text-danger d-none"> </div>
+                                        </div>
+                                    </div>
                                 </div>
-                                <div class="form-row mt-2">
-                                    <div class="col-md-3 mb-3">
-                                        <h5>SUBTOTAL S/.<span id="DlgOrdenPedido_txt_subttotal" class="badge badge-info"></span></h5>
-                                    </div>
-                                    <div class="col-md-3 mb-3">
-                                        <h5>IGV (18%):<span id="DlgOrdenPedido_txt_igv" class="badge badge-info"></span>
-                                        </h5>
-                                    </div>
-                                    <div class="col-md-3 mb-3">
-                                        <h5>TOTAL S/.<span id="DlgOrdenPedido_txt_ttotal" class="badge badge-info"></span>
-                                        </h5>
-                                    </div>
+                            </div>
+                        </div>
+
+                        {{-- 3. Productos de la mesa --}}
+                        <div class="op-card">
+                            <div class="d-flex flex-wrap align-items-center justify-content-between mb-2">
+                                <div class="op-card-title mb-1"><i class="fal fa-list-ul"></i>Productos de la mesa</div>
+                                <div class="op-leyenda mb-1">
+                                    <span class="badge badge-secondary badge-pill">POR ENVIAR</span> aún no llega a barra/cocina &nbsp;
+                                    <span class="badge badge-warning badge-pill">EN ESPERA</span>
+                                    <span class="badge badge-success badge-pill">LISTO</span>
                                 </div>
+                            </div>
+                            <div class="table-responsive">
+                                <table id="tableDynamic_ittems" class="table table-bordered table-hover table-striped w-100">
+                                    <thead>
+                                        <tr>
+                                            <th>id</th>
+                                            <th>Cant</th>
+                                            <th style="min-width: 150px">Producto</th>
+                                            <th style="max-width: 35px">P.Unit</th>
+                                            <th style="max-width: 35px">Total</th>
+                                            <th style="max-width: 25px">Envío</th>
+                                            <th>Estado</th>
+                                            <th style="min-width: 150px">Comentario</th>
+                                            <th></th>
+                                        </tr>
+                                    </thead>
+                                </table>
                             </div>
                         </div>
                     </form>
                 </div>
 
-                <div class="modal-footer border-faded">
-                    <button onclick="close_modal();" type="button" class="btn btn-secondary">CERRAR</button>
-                    <button id="BtnGuardarpedido" onclick="guardar_pedido();" type="button" class="btn btn-primary">ENVIAR COMANDA</button>
-                    <button id="BtnReenviar" onclick="guardar_pedido();" type="button" class="btn btn-primary">REENVIAR COMANDA</button>
+                {{-- Pie: total siempre visible + botones --}}
+                <div class="modal-footer op-footer d-flex align-items-center justify-content-between">
+                    <div class="op-total-box">
+                        <div class="op-total-lbl">TOTAL A COBRAR</div>
+                        <div class="op-total">S/ <span id="DlgOrdenPedido_txt_ttotal">0.00</span></div>
+                        <div class="op-sub">Subtotal S/ <span id="DlgOrdenPedido_txt_subttotal">0.00</span> &middot; IGV 18% S/ <span
+                                id="DlgOrdenPedido_txt_igv">0.00</span></div>
+                    </div>
+                    <div class="op-botones">
+                        <button onclick="close_modal();" type="button" class="btn btn-light btn-lg"><i class="fal fa-times mr-1"></i>CERRAR</button>
+                        <button id="BtnGuardarpedido" onclick="guardar_pedido();" type="button" class="btn btn-primary btn-lg"><i
+                                class="fal fa-paper-plane mr-1"></i>ENVIAR COMANDA</button>
+                        <button id="BtnReenviar" onclick="guardar_pedido();" type="button" class="btn btn-primary btn-lg"><i
+                                class="fal fa-redo mr-1"></i>REENVIAR COMANDA</button>
+                    </div>
                 </div>
             </div>
         </div>
@@ -575,7 +964,7 @@
                             }
 
                             console.log(contador_check_print);
-                            return "SI";
+                            return "<span class='badge badge-info badge-pill'>ENVIADO</span>";
 
                         } else if (data == "NO") {
                             contador_check_print = contador_check_print + 1;
@@ -588,7 +977,7 @@
                             }
 
                             console.log(contador_check_print);
-                            return "NO";
+                            return "<span class='badge badge-secondary badge-pill'>POR ENVIAR</span>";
                         } else {
                             $("#btn_print_ticket").hide();
                         }
@@ -606,6 +995,13 @@
             }, 300);
 
         });
+
+        // Solo diseño: botones -/+ de la cantidad (no baja de 1)
+        function opCantidad(paso) {
+            var actual = parseInt($("#DlgOrdenPedido_txt_cant").val(), 10);
+            if (isNaN(actual) || actual < 1) actual = 1;
+            $("#DlgOrdenPedido_txt_cant").val(Math.max(1, actual + paso));
+        }
 
         function validarCantidad() {
             var valorCantidad = $.trim($("#DlgOrdenPedido_txt_cant").val());

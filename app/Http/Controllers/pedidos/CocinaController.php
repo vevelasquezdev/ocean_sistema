@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use Yajra\DataTables\Facades\DataTables;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
+use App\Services\AlmacenV2\PosStock;
 
 class CocinaController extends Controller
 {
@@ -49,22 +50,26 @@ class CocinaController extends Controller
     public function get_cocina_1_2(Request $request){
         $data = DB::table('vw_detalle_temp')
                 ->where('cocina','=', 'COCINA_1')
-                ->where('est_detalle','=', 'LISTO')
+                ->whereIn('est_detalle', ['LISTO', 'ANULADO'])
                 ->where('orden','=', 'SI')
                 ->whereDate('fechahora_detalle', date('Y-m-d',strtotime($request['fch'])))                             
+                ->when(Auth::user()->rol == 'MOZO', function ($q) { $q->where('id_user', Auth::id()); })
                 ->orderByDesc('id_detalle')                
                 ->get();
             
         return DataTables::of($data)
-            ->addIndexColumn()                       
+            ->addIndexColumn()
+            ->addColumn('anulado', function($row){ return $row->est_detalle == 'ANULADO'; })
             ->addColumn('est_detalle', function($row){
-                return "<span class='badge badge-success badge-pill'>".$row->est_detalle."</span>";
-            })             
+                $color = $row->est_detalle == 'ANULADO' ? 'danger' : 'success';
+                return "<span class='badge badge-".$color." badge-pill'>".$row->est_detalle."</span>";
+            })
             ->addColumn('fechahora_detalle', function($row){
                 return (new \DateTime($row->fechahora_detalle))->format("h:i a") . PHP_EOL;
             })
-            ->addColumn('tiempo_preparacion', function($row){                
-                return (new \DateTime($row->tiempo_preparacion))->format("h:i a") . PHP_EOL;
+            ->addColumn('tiempo_preparacion', function($row){
+                // anulado antes de prepararse: no tiene hora de salida
+                return $row->tiempo_preparacion ? (new \DateTime($row->tiempo_preparacion))->format("h:i a") . PHP_EOL : '-';
             })
             ->rawColumns(['est_detalle','fechahora_detalle','tiempo_preparacion'])              
             ->make(true);
@@ -111,22 +116,26 @@ class CocinaController extends Controller
     public function get_cocina_2_2(Request $request){
         $data = DB::table('vw_detalle_temp')
                 ->where('cocina','=', 'COCINA_2')
-                ->where('est_detalle','=', 'LISTO')
+                ->whereIn('est_detalle', ['LISTO', 'ANULADO'])
                 ->where('orden','=', 'SI')
                 ->whereDate('fechahora_detalle', date('Y-m-d',strtotime($request['fch'])))                             
+                ->when(Auth::user()->rol == 'MOZO', function ($q) { $q->where('id_user', Auth::id()); })
                 ->orderByDesc('id_detalle')                
                 ->get();
             
         return DataTables::of($data)
-                ->addIndexColumn()                       
+                ->addIndexColumn()
+                ->addColumn('anulado', function($row){ return $row->est_detalle == 'ANULADO'; })
                 ->addColumn('est_detalle', function($row){
-                    return "<span class='badge badge-success badge-pill'>".$row->est_detalle."</span>";
-                })               
+                    $color = $row->est_detalle == 'ANULADO' ? 'danger' : 'success';
+                    return "<span class='badge badge-".$color." badge-pill'>".$row->est_detalle."</span>";
+                })
                 ->addColumn('fechahora_detalle', function($row){
                     return (new \DateTime($row->fechahora_detalle))->format("h:i a") . PHP_EOL;
                 })
-                ->addColumn('tiempo_preparacion', function($row){                
-                    return (new \DateTime($row->tiempo_preparacion))->format("h:i a") . PHP_EOL;
+                ->addColumn('tiempo_preparacion', function($row){
+                    // anulado antes de prepararse: no tiene hora de salida
+                    return $row->tiempo_preparacion ? (new \DateTime($row->tiempo_preparacion))->format("h:i a") . PHP_EOL : '-';
                 })
                 ->rawColumns(['est_detalle','fechahora_detalle','tiempo_preparacion'])              
                 ->make(true);
@@ -162,6 +171,14 @@ class CocinaController extends Controller
     {
         $hora=DB::table('pedido_detalle_temp')->where('id', $id_detalle)->get();
 
+        // solo se marca LISTO lo que está EN ESPERA (evita revivir un ANULADO o descontar stock dos veces)
+        if($hora->isEmpty() || $hora[0]->estado == 2){
+            return response()->json(['msg'=>'Este pedido fue ANULADO. No se prepara.'], 500);
+        }
+        if($hora[0]->estado == 1){
+            return response()->json(['msg'=>'Este pedido ya estaba LISTO.'], 200);
+        }
+
         $horaInicio = new \DateTime($hora[0]->create_at);
         $horaTermino = new \DateTime(date('Y-m-d H:i:s'));
         
@@ -175,7 +192,10 @@ class CocinaController extends Controller
 
         $mesass=DB::table('vw_detalle_temp')->where('id_detalle',$id_detalle)->get();
         $cocina=$mesass[0]->cocina;
-        
+
+        // ALMACEN V2 (solo descuenta si almacen_v2.config pos_cocina = 'SI'). Nunca interrumpe.
+        $avisoV2 = PosStock::consumo($id_detalle, $mesass[0]->id_mesa, $cocina);
+
         $producto = DB::table('almacen.productos')->where('des_pro',$mesass[0]->des_pro)->where('lugar','COCINA')->get();
         
         if(isset($producto[0]->id)){
@@ -190,7 +210,7 @@ class CocinaController extends Controller
                     'mesa'      => $mesass[0]->id_mesa,
                     'id_detalle'=> $mesass[0]->id_detalle
                 ]);                
-                return response()->json(['msg'=>'Salida de Producto<br>Origen: Cocina_1<br>Cantidad: '.$mesass[0]->cant.'<br>Producto: '.$mesass[0]->des_pro], 200);
+                return response()->json(['msg'=>'Salida de Producto<br>Origen: Cocina_1<br>Cantidad: '.$mesass[0]->cant.'<br>Producto: '.$mesass[0]->des_pro, 'aviso_stock'=>$avisoV2], 200);
             }elseif($cocina=='COCINA_2'){
                 $sql = DB::table('almacen.salidas')->insert([                
                     'id_prod'   => $producto[0]->id,
@@ -202,11 +222,11 @@ class CocinaController extends Controller
                     'mesa'      => $mesass[0]->id_mesa,
                     'id_detalle'=> $mesass[0]->id_detalle
                 ]);                
-                return response()->json(['msg'=>'Salida de Producto<br>Origen: Cocina_2<br>Cantidad: '.$mesass[0]->cant.'<br>Producto: '.$mesass[0]->des_pro], 200);
+                return response()->json(['msg'=>'Salida de Producto<br>Origen: Cocina_2<br>Cantidad: '.$mesass[0]->cant.'<br>Producto: '.$mesass[0]->des_pro, 'aviso_stock'=>$avisoV2], 200);
             }
         }else{
             if($datos && $hora){
-                return response()->json(['msg'=>'Proceso finalizado correctamente.'], 200);
+                return response()->json(['msg'=>'Proceso finalizado correctamente.', 'aviso_stock'=>$avisoV2], 200);
             }else{
                 return response()->json(['msg'=>'Error al obtener datos.'], 500);
             }

@@ -32,6 +32,7 @@ class ReportePedidosController extends Controller
 
         $query = DB::table('vw_detalle_temp')
             ->selectRaw('sum(cant) as cant, des_pro, cocina, pre_pro, (sum(cant::double precision) * pre_pro::double precision) as subtotal')
+            ->whereRaw("coalesce(est_detalle, '') <> 'ANULADO'") // anulados no son venta
             ->whereBetween(DB::raw('fechahora_detalle::date'), [$fechaInicio, $fechaFin]);
 
         if($request['cocina'] == 0){
@@ -58,6 +59,7 @@ class ReportePedidosController extends Controller
         $query = DB::table('vw_detalle_temp')
             ->selectRaw('sum(cant) as cant, des_pro, cocina, pre_pro, (sum(cant::double precision) * pre_pro::double precision) as subtotal')
             ->where('cocina', 'BARRA')
+            ->whereRaw("coalesce(est_detalle, '') <> 'ANULADO'") // anulados no son venta
             ->whereBetween(DB::raw('fechahora_detalle::date'), [$fechaInicio, $fechaFin]);
 
         if($request['barra'] == 1){

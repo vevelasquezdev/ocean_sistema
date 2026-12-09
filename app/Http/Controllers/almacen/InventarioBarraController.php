@@ -11,9 +11,18 @@ class InventarioBarraController extends Controller
 {
 
     public function check_recarga_inventarios(){
-        $count_barra= DB::table('almacen.principal_barra')->whereDate('fecha', date('Y-m-d'))->count('id_prod');
+        // $count_barra= DB::table('almacen.principal_barra')->whereDate('fecha', date('Y-m-d'))->count('id_prod');
+        // // dd($count_barra);
+        // if($count_barra!=0 || $count_barra!='0'){
+        //     return response()->json(['msg'=>'1'], 200);
+        // }
+        // if($count_barra==0 || $count_barra=='0'){
+        //     return response()->json(['msg'=>'0'], 200);
+        // }
+        
+        
         $count_cocina= DB::table('almacen.principal_cocina')->whereDate('fecha', date('Y-m-d'))->count('id_prod');
-        if($count_barra==0){
+        if($count_barra==0 || $count_barra=='0'){
             return response()->json(['msg'=>'0'], 200);
         }elseif($count_cocina==0){
             return response()->json(['msg'=>'0'], 200);

@@ -1,31 +1,12 @@
 <li id="menu_mesas">
-    <a href="{!! route('vwmesas') !!}" title="Caja" data-filter-tags="caja">
+    <a href="{!! route('vwmesas') !!}" title="Mesas" data-filter-tags="mesas">
         <i class="fa fa-window-maximize"></i>
-        <span class="nav-link-text">Mesas</span>                                    
-    </a>               
-</li>
-<li id="menu_pedidos">
-    <a href="#" title="Pedidos General" data-filter-tags="pedidos">
-        <i class="fal fa-table"></i>
-        <span class="nav-link-text">Pedidos</span>                                    
+        <span class="nav-link-text">Mesas</span>
     </a>
-    <ul>
-        <li id="submenu_cocina">
-            <a href="{!! route('cocina.index') !!}" title="Cocina" data-filter-tags="cocina">
-                <span class="nav-link-text" >Cocina</span>
-            </a>
-        </li>
-        <li id="submenu_barra">
-            <a href="{!! route('barra.index') !!}" title="Barra" data-filter-tags="barra">
-                <span class="nav-link-text" >Barra</span>
-            </a>
-        </li>
-    </ul>
 </li>
-
-
-
-
-
-
-
+<li id="menu_mis_pedidos">
+    <a href="{!! route('mispedidos') !!}" title="Mis pedidos" data-filter-tags="mis pedidos estado">
+        <i class="fal fa-clipboard"></i>
+        <span class="nav-link-text">Mis pedidos</span>
+    </a>
+</li>

@@ -59,7 +59,12 @@ class HomeMesasController extends Controller
     }
 
     public function print_ticket($id_pedido_temp){
-        $datos = DB::table('vw_ticket')->where('id', $id_pedido_temp)->orderBy('id_detalle')->get();
+        $datos = DB::table('vw_ticket')->where('id', $id_pedido_temp)
+            ->whereRaw('coalesce(est_detalle, 0) <> 2') // anulados no se cobran
+            ->orderBy('id_detalle')->get();
+        if ($datos->isEmpty()) {
+            return response('No hay productos para imprimir en este ticket.', 200);
+        }
         $this->fpdf->AddPage();        
         $this->fpdf->Image(asset('smartadmin/dist/img/ocean_logo2.png'), '23','7','35','30','PNG');
         $this->fpdf->Ln(23);
